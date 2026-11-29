@@ -426,6 +426,12 @@ final class SettingsUi {
             other = newCategory(context, screen, title == null ? t("Other") : title);
         }
         other.setKey("kwf_other");
+        item(context, other, "Export settings to the clipboard", () -> t("Copies all filter settings and profiles as text."),
+                p -> SettingsBackup.export(context));
+        item(context, other, "Import settings from the clipboard", () -> t("Replaces the settings named in a copied export."),
+                p -> {
+                    if (SettingsBackup.importFromClipboard(context)) restartNeeded();
+                });
         int last = 0;
         for (int i = 0; i < screen.getPreferenceCount(); i++) {
             Preference child = screen.getPreference(i);

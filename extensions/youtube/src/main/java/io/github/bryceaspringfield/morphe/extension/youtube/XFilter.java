@@ -44,6 +44,7 @@ public final class XFilter extends Filter {
         SaveChooser.register();
         QualityAudioRow.register();
         NavTapFix.register();
+        AutoReason.register();
         ResumedActivity.register();
         if (!"off".equals(XSettings.AUTO_WATCHED.get())) AccountHistory.refresh();
         SuggestedCard.register();
