@@ -33,6 +33,7 @@ final class PostInfo {
     Long score;
     Long comments;
     Long ageHours;
+    boolean recommended;
     final List<String> partNames = new ArrayList<>();
 
     String id = "";
@@ -146,6 +147,7 @@ final class PostInfo {
                 if (details.startsWith("r/")) addCommunity(details);
                 else if (author.isEmpty() && details.startsWith("u/")) author = details;
                 addAuthor(author);
+                if ("true".equals(valueOf(text, "isRecommended"))) recommended = true;
                 if (ageHours == null) ageHours = parseAge(valueOf(text, "createdAt"));
                 if (ageHours == null) ageHours = parseAge(valueOf(text, "createdAtAccessibilityLabel"));
                 String mediaDomain = valueOf(text, "mediaDomain");

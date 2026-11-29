@@ -123,6 +123,7 @@ final class FilterSettings {
         return getBoolean(NO_NSFW);
     }
     static final String HIDE_DUPLICATES = "hide_duplicate_posts";
+    static final String HIDE_RECOMMENDED = "hide_recommended_posts";
     static final String HIDE_DELETED = "hide_deleted_authors";
     static final String HIDE_BLOCKED_COMMENTS = "hide_blocked_comments";
     static final String HIDE_FLAGGED = "hide_flagged_accounts";

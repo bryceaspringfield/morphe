@@ -92,7 +92,8 @@ final class Filter {
      * Whether any post filter is set, so a page with none skips reading its posts.
      */
     static boolean anyPostFilter() {
-        if (noNsfw() || !postRules().isEmpty() || getBoolean(HIDE_DELETED) || getBoolean(HIDE_DUPLICATES) || KarmaFarmers.any()) {
+        if (noNsfw() || !postRules().isEmpty() || getBoolean(HIDE_DELETED) || getBoolean(HIDE_DUPLICATES)
+                || getBoolean(HIDE_RECOMMENDED) || KarmaFarmers.any()) {
             return true;
         }
         for (String key : TYPE_KEYS) if (!MODE_SHOW.equals(mode(key))) return true;
@@ -193,6 +194,7 @@ final class Filter {
         if (outside(post.score, POST_SCORE_MIN, POST_SCORE_MAX)) return "score " + post.score;
         if (outside(post.comments, POST_COMMENTS_MIN, POST_COMMENTS_MAX)) return "comments " + post.comments;
         if (outside(post.ageHours, POST_AGE_MIN, POST_AGE_MAX)) return "age " + post.ageHours + " h";
+        if (post.recommended && getBoolean(HIDE_RECOMMENDED)) return "recommended";
         if (getBoolean(HIDE_DUPLICATES)) return Duplicates.check(post);
         return null;
     }
