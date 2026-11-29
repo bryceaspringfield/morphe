@@ -387,6 +387,7 @@ public final class HideKeywordContentPatch {
      * Injection point. Filters a feed page, of the data source saved by {@link #setFeedSource(Object)}.
      */
     public static List<?> filterFeedElements(List<?> list) {
+        StatusBar.start();
         Object source = FEED_SOURCE.get();
         FEED_SOURCE.remove();
         return filterFeedElements(list, source);
@@ -577,6 +578,35 @@ public final class HideKeywordContentPatch {
         try {
             return getBoolean(HIDE_MOD_RECRUITMENT);
         } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    public static boolean skipContentWarning() {
+        try {
+            boolean skip = !noNsfw() && (getBoolean(NO_NSFW_BLUR) || Profiles.morpheSwitch("morphe_remove_nsfw_dialog"));
+            if (skip) Log.i(TAG, "content warning skipped");
+            return skip;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    public static boolean skipContentWarning(android.content.DialogInterface.OnClickListener proceed) {
+        if (proceed == null || !skipContentWarning()) return false;
+        try {
+            proceed.onClick(new android.content.DialogInterface() {
+                @Override
+                public void cancel() {
+                }
+
+                @Override
+                public void dismiss() {
+                }
+            }, android.content.DialogInterface.BUTTON_POSITIVE);
+            return true;
+        } catch (Exception ex) {
+            Log.e(TAG, "Could not skip the content warning", ex);
             return false;
         }
     }

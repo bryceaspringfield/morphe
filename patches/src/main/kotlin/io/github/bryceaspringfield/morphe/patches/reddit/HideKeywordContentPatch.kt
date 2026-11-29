@@ -649,6 +649,7 @@ val mediaOptionsPatch = bytecodePatch(
         nsfwBlurSwitch()
         hideToasts()
         hideModRecruitment()
+        skipContentWarnings()
         noHaptics()
     }
 }
@@ -929,6 +930,119 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.noHaptics() {
     redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("J"), "V", "vibrate", "Disable vibration (duration)")
     redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("Landroid/os/VibrationEffect;"), "V", "vibrate", "Disable vibration (effect)")
     redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("[J", "I"), "V", "vibrate", "Disable vibration (pattern)")
+}
+
+private const val GATED_SHEET = "Lcom/reddit/safety/roadblocks/gated/GatedCommunityBottomSheet;"
+private const val CLICK_LISTENER = "Landroid/content/DialogInterface\$OnClickListener;"
+
+private fun showsGatedSheet(m: Method) =
+    m.parameterTypes.size == 5 && m.parameterTypes[0].toString() == "Landroid/app/Activity;" &&
+        m.implementation?.instructions?.any {
+            it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == GATED_SHEET
+        } == true
+
+private const val NSFW_SCREEN_PACKAGE = "Lcom/reddit/screen/nsfw/"
+private const val NSFW_COMMUNITY_SHEET = "Lcom/reddit/safety/roadblocks/nsfw/NsfwCommunityBottomSheet;"
+
+private fun asksNsfw(m: Method) =
+    !AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
+        m.parameterTypes.map { it.toString() } == listOf("Lkotlin/jvm/functions/Function0;") &&
+        m.implementation?.instructions?.any {
+            it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == NSFW_COMMUNITY_SHEET
+        } == true
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.skipMaturePostDialog(
+    found: com.android.tools.smali.dexlib2.iface.ClassDef?
+) {
+    if (found == null) {
+        logger.warning("Could not find the mature post dialog; it still shows")
+        return
+    }
+    val method = mutableClassDefBy(found).methods.first { asksNsfw(it) }
+    if (method.implementation!!.registerCount - method.parameters.size - 1 < 1) {
+        logger.warning("Could not hook the mature post dialog in ${found.type}")
+        return
+    }
+    method.addInstructionsWithLabels(
+        0,
+        """
+            if-eqz p1, :show_dialog
+            invoke-static { }, $EXTENSION_CLASS->skipContentWarning()Z
+            move-result v0
+            if-eqz v0, :show_dialog
+            invoke-interface { p1 }, Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;
+            return-void
+            :show_dialog
+            nop
+        """
+    )
+    logger.warning("Skip content warning: hooked the mature post dialog ${found.type}->${method.name}")
+}
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.skipContentWarnings() {
+    var owner: com.android.tools.smali.dexlib2.iface.ClassDef? = null
+    var nsfwOwner: com.android.tools.smali.dexlib2.iface.ClassDef? = null
+    classDefForEach { classDef ->
+        if (nsfwOwner == null && classDef.type.startsWith(NSFW_SCREEN_PACKAGE) && classDef.methods.any { asksNsfw(it) }) {
+            nsfwOwner = classDef
+        }
+        if (owner != null || classDef.type.startsWith("Lcom/reddit/safety/roadblocks/")) return@classDefForEach
+        if (classDef.methods.any { showsGatedSheet(it) }) owner = classDef
+    }
+    skipMaturePostDialog(nsfwOwner)
+    val found = owner ?: run {
+        logger.warning("Could not find the community content warning; it still shows")
+        return
+    }
+    val roadblocks = mutableClassDefBy(found)
+    fun firstParam(m: Method) = if (AccessFlags.STATIC.isSet(m.accessFlags)) 0 else 1
+    fun hasLocal(m: Method) = m.implementation!!.registerCount - m.parameters.size - firstParam(m) >= 1
+    val sheet = roadblocks.methods.first { showsGatedSheet(it) }
+    val listener = sheet.parameterTypes[4].toString()
+    val callback = mutableClassDefByOrNull(listener)?.methods?.firstOrNull {
+        it.returnType == "V" && it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;")
+    }
+    if (callback == null || !hasLocal(sheet)) {
+        logger.warning("Could not hook the content warning sheet in ${found.type}")
+    } else {
+        val base = firstParam(sheet)
+        val key = "p${base + 3}"
+        val target = "p${base + 4}"
+        sheet.addInstructionsWithLabels(
+            0,
+            """
+                if-eqz $target, :show_sheet
+                invoke-static { }, $EXTENSION_CLASS->skipContentWarning()Z
+                move-result v0
+                if-eqz v0, :show_sheet
+                invoke-interface { $target, $key }, $listener->${callback.name}(Ljava/lang/String;)V
+                return-void
+                :show_sheet
+                nop
+            """
+        )
+        logger.warning("Skip content warning: hooked the sheet ${found.type}->${sheet.name}")
+    }
+    val dialog = roadblocks.methods.firstOrNull {
+        it.returnType == "V" && it.parameterTypes.map { p -> p.toString() } ==
+            listOf("Landroid/app/Activity;", "Ljava/lang/String;", "Ljava/lang/String;", CLICK_LISTENER, CLICK_LISTENER)
+    }
+    if (dialog == null || !hasLocal(dialog)) {
+        logger.warning("Could not find the content warning dialog in ${found.type}")
+        return
+    }
+    dialog.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static { p${firstParam(dialog) + 3} }, $EXTENSION_CLASS->skipContentWarning($CLICK_LISTENER)Z
+            move-result v0
+            if-eqz v0, :show_dialog
+            return-void
+            :show_dialog
+            nop
+        """
+    )
+    logger.warning("Skip content warning: hooked the dialog ${found.type}->${dialog.name}")
 }
 
 private const val SUBREDDIT_PAGER = "Lcom/reddit/screens/pager/v2/SubredditPagerViewModel;"

@@ -143,6 +143,7 @@ final class SettingsUi {
         Profiles.morpheFile(manager.getSharedPreferencesName());
         Profiles.checkAccount();
 
+        PreferenceScreen filterPage = null;
         if (Features.filters()) {
             PreferenceScreen filterScreen = screen(context, manager, screen, "Keyword filter");
             placeAfter(screen, filterScreen, categoryHolding(screen, "morphe_hide_post_ads"));
@@ -202,6 +203,7 @@ final class SettingsUi {
                     () -> rangeSummary(GLOBAL_BOUNDS, COMMENT_SCORE_MIN, COMMENT_SCORE_MAX),
                     p -> editRange(context, p, "Comment score", GLOBAL_BOUNDS, COMMENT_SCORE_MIN, COMMENT_SCORE_MAX,
                             null));
+            filterPage = filterScreen;
         }
 
         PreferenceCategory navigation = morpheCategory(context, screen, "morphe_hide_chat_button",
@@ -222,6 +224,7 @@ final class SettingsUi {
         }
 
         if (Features.media()) {
+            StatusBar.start();
             PreferenceCategory videos = newCategory(context, screen, "Media");
             videos.setKey("kwf_media");
             toggle(context, videos, "Play media links inside Reddit", () -> getBoolean(MEDIA_LINKS),
@@ -238,6 +241,10 @@ final class SettingsUi {
             toggle(context, videos, "Captions on by default", () -> getBoolean(CAPTIONS_ON),
                     on -> putBoolean(CAPTIONS_ON, on))
                     .setSummary(t("Turns captions on each time Reddit starts; turning them off holds until Reddit restarts."));
+            toggle(context, videos, "Hide the status bar in full-screen media",
+                    () -> getBoolean(HIDE_STATUS_BAR_IN_MEDIA), on -> putBoolean(HIDE_STATUS_BAR_IN_MEDIA, on))
+                    .setSummary(t("Hides Android's status bar while Reddit shows a full-screen image, gallery, or video, "
+                            + "and restores it when the viewer closes."));
         }
 
         // Morphe's own search switches (the Ask button, the Trending shelves) move into a Search screen of their own.
@@ -313,11 +320,13 @@ final class SettingsUi {
 
         addProfiles(context, screen);
         addOtherLast(context, screen);
+        if (filterPage != null) mergeMorpheFilters(context, screen, filterPage);
 
         nestCategories(context, manager, screen);
         groupNsfw(context, screen);
-        item(context, screen, "Search settings", () -> null, p -> SettingsSearch.show(context, screen, p))
-                .setOrder(-1);
+        SettingsSearch.toolbarButton(fragment, screen, () ->
+                item(context, screen, "Search settings", () -> null, p -> SettingsSearch.show(context, screen, p))
+                        .setOrder(-1));
     }
 
     // region 18+
@@ -1040,6 +1049,21 @@ final class SettingsUi {
     private static void attach(PreferenceGroup group, Preference row) {
         if (row.hasKey() && row.getClass().getName().startsWith("app.morphe.")) row.setPersistent(true);
         group.addPreference(row);
+    }
+
+    private static void mergeMorpheFilters(Context context, PreferenceScreen screen, PreferenceScreen filterPage) {
+        PreferenceCategory morpheFilters = categoryTitled(context, screen, "morphe_screen_filters_title");
+        if (morpheFilters == null || morpheFilters.getPreferenceCount() == 0) return;
+        PreferenceCategory merged = new PreferenceCategory(context);
+        merged.setTitle(morpheFilters.getTitle());
+        filterPage.addPreference(merged);
+        List<Preference> rows = new ArrayList<>();
+        for (int i = 0; i < morpheFilters.getPreferenceCount(); i++) rows.add(morpheFilters.getPreference(i));
+        for (Preference row : rows) {
+            morpheFilters.removePreference(row);
+            attach(merged, row);
+        }
+        screen.removePreference(morpheFilters);
     }
 
     private static PreferenceCategory categoryTitled(Context context, PreferenceScreen screen, String titleName) {

@@ -115,6 +115,7 @@ final class FilterSettings {
     static final String CAPTIONS_ON = "captions_on_by_default";
     static final String MEDIA_LINKS = "media_links_in_app";
     static final String NO_NSFW_BLUR = "no_nsfw_caution";
+    static final String HIDE_STATUS_BAR_IN_MEDIA = "hide_status_bar_in_media";
     /** The master switch: every post Reddit marks 18+ hidden everywhere, and every 18+ convenience turned off. */
     static final String NO_NSFW = "hide_all_nsfw";
     /** Morphe's own 18+ conveniences, turned off while NO_NSFW is on and restored after. */
