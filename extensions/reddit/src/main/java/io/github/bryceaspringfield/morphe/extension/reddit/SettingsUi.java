@@ -161,6 +161,13 @@ final class SettingsUi {
             toggle(context, filter, "Hide recommended posts", () -> getBoolean(HIDE_RECOMMENDED),
                     on -> putBoolean(HIDE_RECOMMENDED, on))
                     .setSummary(t("Hides posts Reddit suggests from communities you have not joined."));
+            toggle(context, filter, "Hide petition posts", () -> getBoolean(HIDE_PETITIONS),
+                    on -> putBoolean(HIDE_PETITIONS, on))
+                    .setSummary(t("Hides posts linking to or mentioning change.org, chng.it, or c.org."));
+            toggle(context, filter, "Hide pinned posts in communities", () -> getBoolean(HIDE_PINNED_COMMUNITY),
+                    on -> putBoolean(HIDE_PINNED_COMMUNITY, on));
+            toggle(context, filter, "Hide pinned posts on profiles", () -> getBoolean(HIDE_PINNED_PROFILE),
+                    on -> putBoolean(HIDE_PINNED_PROFILE, on));
             toggle(context, filter, "Return-to-top button", () -> !getBoolean(TopButton.OFF),
                     on -> putBoolean(TopButton.OFF, !on))
                     .setSummary(t("Shows a round button over any scrolled list (a profile's tabs, a community, Home) which scrolls it back to the top."));

@@ -124,6 +124,9 @@ final class FilterSettings {
     }
     static final String HIDE_DUPLICATES = "hide_duplicate_posts";
     static final String HIDE_RECOMMENDED = "hide_recommended_posts";
+    static final String HIDE_PETITIONS = "hide_petition_posts";
+    static final String HIDE_PINNED_COMMUNITY = "hide_pinned_community";
+    static final String HIDE_PINNED_PROFILE = "hide_pinned_profile";
     static final String HIDE_DELETED = "hide_deleted_authors";
     static final String HIDE_BLOCKED_COMMENTS = "hide_blocked_comments";
     static final String HIDE_FLAGGED = "hide_flagged_accounts";

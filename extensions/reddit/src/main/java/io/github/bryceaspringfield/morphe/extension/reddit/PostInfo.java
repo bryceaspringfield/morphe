@@ -34,6 +34,7 @@ final class PostInfo {
     Long comments;
     Long ageHours;
     boolean recommended;
+    boolean pinned;
     final List<String> partNames = new ArrayList<>();
 
     String id = "";
@@ -148,6 +149,7 @@ final class PostInfo {
                 else if (author.isEmpty() && details.startsWith("u/")) author = details;
                 addAuthor(author);
                 if ("true".equals(valueOf(text, "isRecommended"))) recommended = true;
+                if (valueOf(text, "modActionIndicators").contains("PINNED")) pinned = true;
                 if (ageHours == null) ageHours = parseAge(valueOf(text, "createdAt"));
                 if (ageHours == null) ageHours = parseAge(valueOf(text, "createdAtAccessibilityLabel"));
                 String mediaDomain = valueOf(text, "mediaDomain");
@@ -404,6 +406,7 @@ final class PostInfo {
         addCommunity(string(link, "getSubreddit"));
         addAuthor(string(link, "getAuthor"));
         addFlair(string(link, "getLinkFlairText"));
+        if (Boolean.TRUE.equals(call(link, "getStickied")) || Boolean.TRUE.equals(call(link, "getPinned"))) pinned = true;
         Object created = call(link, "getCreatedUtc");
         if (created instanceof Number && ageHours == null) ageHours = ageFromEpoch(((Number) created).longValue());
         if (Boolean.TRUE.equals(call(link, "getOver18"))) nsfw = true;
