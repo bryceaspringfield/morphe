@@ -213,6 +213,8 @@ final class SettingsUi {
             });
             toggle(context, navigation, "Keep bars shown while scrolling", () -> getBoolean(KEEP_BARS),
                     on -> putBoolean(KEEP_BARS, on));
+            toggle(context, navigation, "Hide the moderator recruitment banner", () -> getBoolean(HIDE_MOD_RECRUITMENT),
+                    on -> putBoolean(HIDE_MOD_RECRUITMENT, on));
             toggle(context, navigation, "Hide toasts", () -> getBoolean(HIDE_TOASTS),
                     on -> putBoolean(HIDE_TOASTS, on));
             toggle(context, navigation, "Disable haptic feedback", () -> getBoolean(NO_HAPTICS),

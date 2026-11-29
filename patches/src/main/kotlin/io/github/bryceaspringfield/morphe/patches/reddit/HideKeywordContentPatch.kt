@@ -648,6 +648,7 @@ val mediaOptionsPatch = bytecodePatch(
         mediaLinksInApp()
         nsfwBlurSwitch()
         hideToasts()
+        hideModRecruitment()
         noHaptics()
     }
 }
@@ -928,4 +929,34 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.noHaptics() {
     redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("J"), "V", "vibrate", "Disable vibration (duration)")
     redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("Landroid/os/VibrationEffect;"), "V", "vibrate", "Disable vibration (effect)")
     redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("[J", "I"), "V", "vibrate", "Disable vibration (pattern)")
+}
+
+private const val SUBREDDIT_PAGER = "Lcom/reddit/screens/pager/v2/SubredditPagerViewModel;"
+private const val MOD_RECRUITMENT_STEP = "Lcom/reddit/screens/pager/v2/SubredditPagerViewModel\$showModRecruitmentBannerIfNeeded\$1;"
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.hideModRecruitment() {
+    val pager = mutableClassDefByOrNull(SUBREDDIT_PAGER)
+    val method = pager?.methods?.firstOrNull { m ->
+        AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "Ljava/lang/Object;" &&
+            m.implementation?.instructions?.any {
+                it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == MOD_RECRUITMENT_STEP
+            } == true
+    }
+    if (method == null || method.implementation!!.registerCount - method.parameters.size < 1) {
+        logger.warning("Could not find the moderator recruitment banner step; its switch does nothing")
+        return
+    }
+    method.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static { }, $EXTENSION_CLASS->hideModRecruitment()Z
+            move-result v0
+            if-eqz v0, :show_banner
+            sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+            return-object v0
+            :show_banner
+            nop
+        """
+    )
+    logger.warning("Hide moderator recruitment banner: hooked ${method.name}")
 }

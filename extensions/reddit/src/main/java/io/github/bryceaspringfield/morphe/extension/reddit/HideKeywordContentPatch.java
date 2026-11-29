@@ -573,6 +573,14 @@ public final class HideKeywordContentPatch {
         }
     }
 
+    public static boolean hideModRecruitment() {
+        try {
+            return getBoolean(HIDE_MOD_RECRUITMENT);
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
     public static boolean hideMenuBadge() {
         try {
             return getBoolean(HIDE_MENU_BADGE);
