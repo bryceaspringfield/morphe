@@ -60,7 +60,7 @@ final class SwipeNotInterested {
 
     private static boolean enabled() {
         return XSettings.SWIPE_NOT_INTERESTED.get()
-                && NavigationBar.NavigationButton.HOME.equals(tab)
+                && (tab == null || NavigationBar.NavigationButton.HOME.equals(tab))
                 && !PlayerType.getCurrent().isMaximizedOrFullscreen()
                 && !NavigationBar.isSearchBarActive();
     }
@@ -139,6 +139,7 @@ final class SwipeNotInterested {
 
     static void onWindowTouch(MotionEvent e) {
         View rv = feedRef.get();
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) Logger.printDebug(() -> "YouTube Extras: swipe touch, list " + (rv != null) + ", switch " + XSettings.SWIPE_NOT_INTERESTED.get());
         if (rv == null || !XSettings.SWIPE_NOT_INTERESTED.get()) return;
         try {
             if (!rv.isAttachedToWindow() || !rv.isShown()) return;
@@ -213,8 +214,10 @@ final class SwipeNotInterested {
                 downX = e.getX();
                 downY = e.getY();
                 View card = childUnder(rv, downX, downY);
+                Logger.printDebug(() -> "YouTube Extras: swipe down at " + (int) downX + "," + (int) downY + " card " + (card == null ? "none" : card.getClass().getSimpleName()));
                 if (card == null) return;
                 View overflow = findOverflow(card);
+                Logger.printDebug(() -> "YouTube Extras: swipe card menu " + (overflow != null));
                 if (overflow == null) return;
                 trackedRv = rv;
                 trackedCard = card;
