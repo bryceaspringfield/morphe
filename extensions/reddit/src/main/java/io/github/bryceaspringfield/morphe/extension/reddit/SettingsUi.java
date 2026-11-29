@@ -172,6 +172,9 @@ final class SettingsUi {
             toggle(context, sources, "Hide deleted accounts", () -> getBoolean(HIDE_DELETED),
                     on -> putBoolean(HIDE_DELETED, on))
                     .setSummary(t("Hides posts and comments by deleted accounts."));
+            toggle(context, sources, "Hide comments from blocked accounts", () -> getBoolean(HIDE_BLOCKED_COMMENTS),
+                    on -> putBoolean(HIDE_BLOCKED_COMMENTS, on))
+                    .setSummary(t("Removes the collapsed placeholder Reddit leaves for a blocked account's comment."));
             KarmaFarmers.load();
             toggle(context, sources, "Hide accounts flagged as bots", () -> getBoolean(HIDE_FLAGGED),
                     on -> {

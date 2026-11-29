@@ -235,7 +235,7 @@ final class Filter {
     }
 
     static boolean anyCommentFilter() {
-        return !commentRules().isEmpty() || getBoolean(HIDE_DELETED) || KarmaFarmers.any()
+        return !commentRules().isEmpty() || getBoolean(HIDE_DELETED) || getBoolean(HIDE_BLOCKED_COMMENTS) || KarmaFarmers.any()
                 || bound(COMMENT_SCORE_MIN) != null || bound(COMMENT_SCORE_MAX) != null;
     }
 
@@ -243,6 +243,7 @@ final class Filter {
      * The reason a comment is hidden, or null to show it.
      */
     static String hideComment(Object comment) {
+        if (getBoolean(HIDE_BLOCKED_COMMENTS) && Boolean.TRUE.equals(call(comment, "isAuthorBlockedByUser"))) return "blocked account";
         String shownBody = String.valueOf(call(comment, "getBody"));
         String shownAuthor = String.valueOf(call(comment, "getAuthor"));
         String body = shownBody.toLowerCase(Locale.ROOT);

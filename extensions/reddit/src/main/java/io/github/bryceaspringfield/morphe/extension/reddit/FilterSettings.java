@@ -124,6 +124,7 @@ final class FilterSettings {
     }
     static final String HIDE_DUPLICATES = "hide_duplicate_posts";
     static final String HIDE_DELETED = "hide_deleted_authors";
+    static final String HIDE_BLOCKED_COMMENTS = "hide_blocked_comments";
     static final String HIDE_FLAGGED = "hide_flagged_accounts";
     static final String HIDE_LIKELY_FARMERS = "hide_likely_karma_farmers";
     /** When the list of flagged accounts was last downloaded, in milliseconds. */
