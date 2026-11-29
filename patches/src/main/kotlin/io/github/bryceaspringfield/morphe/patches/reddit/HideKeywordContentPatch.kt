@@ -960,7 +960,7 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.hideNotificationPrompt
     owners.forEach { found ->
         val owner = mutableClassDefBy(found)
         val helpers = mutableMapOf<String, String>()
-        val added = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        val added = mutableListOf<app.morphe.patcher.util.proxy.mutableTypes.MutableMethod>()
         owner.methods.toList().forEach { method ->
             if (method.implementation == null) return@forEach
             val list = method.instructions.toList()
