@@ -121,11 +121,12 @@ final class SwipeNotInterested {
     }
 
     private static View childUnder(View rv, float x, float y) {
-        try {
-            return (View) rv.getClass().getMethod("findChildViewUnder", float.class, float.class).invoke(rv, x, y);
-        } catch (Throwable t) {
-            return null;
+        if (!(rv instanceof ViewGroup g)) return null;
+        for (int k = g.getChildCount() - 1; k >= 0; k--) {
+            View c = g.getChildAt(k);
+            if (c.getVisibility() == View.VISIBLE && x >= c.getLeft() && x <= c.getRight() && y >= c.getTop() && y <= c.getBottom()) return c;
         }
+        return null;
     }
 
     private static java.lang.ref.WeakReference<View> feedRef = new java.lang.ref.WeakReference<>(null);
