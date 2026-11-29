@@ -98,6 +98,7 @@ final class Filter {
         for (String key : TYPE_KEYS) if (!MODE_SHOW.equals(mode(key))) return true;
         if (bound(POST_SCORE_MIN) != null || bound(POST_SCORE_MAX) != null) return true;
         if (bound(POST_COMMENTS_MIN) != null || bound(POST_COMMENTS_MAX) != null) return true;
+        if (bound(POST_AGE_MIN) != null || bound(POST_AGE_MAX) != null) return true;
         if (!Scopes.all().isEmpty()) return true;
         return !getSet(TOPICS, Collections.emptySet()).isEmpty() || !topicExtra().isEmpty();
     }
@@ -191,6 +192,7 @@ final class Filter {
 
         if (outside(post.score, POST_SCORE_MIN, POST_SCORE_MAX)) return "score " + post.score;
         if (outside(post.comments, POST_COMMENTS_MIN, POST_COMMENTS_MAX)) return "comments " + post.comments;
+        if (outside(post.ageHours, POST_AGE_MIN, POST_AGE_MAX)) return "age " + post.ageHours + " h";
         if (getBoolean(HIDE_DUPLICATES)) return Duplicates.check(post);
         return null;
     }

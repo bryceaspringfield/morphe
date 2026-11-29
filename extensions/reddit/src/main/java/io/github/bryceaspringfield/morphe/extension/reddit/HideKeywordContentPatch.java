@@ -553,6 +553,18 @@ public final class HideKeywordContentPatch {
         return view.performHapticFeedback(type, flags);
     }
 
+    public static void vibrate(android.os.Vibrator vibrator, long ms) {
+        if (!noHaptics()) vibrator.vibrate(ms);
+    }
+
+    public static void vibrate(android.os.Vibrator vibrator, android.os.VibrationEffect effect) {
+        if (!noHaptics()) vibrator.vibrate(effect);
+    }
+
+    public static void vibrate(android.os.Vibrator vibrator, long[] pattern, int repeat) {
+        if (!noHaptics()) vibrator.vibrate(pattern, repeat);
+    }
+
     private static boolean noHaptics() {
         try {
             return getBoolean(NO_HAPTICS);

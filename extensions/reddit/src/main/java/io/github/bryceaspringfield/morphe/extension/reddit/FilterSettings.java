@@ -56,6 +56,8 @@ final class FilterSettings {
     static final String POST_SCORE_MAX = "post_score_max";
     static final String POST_COMMENTS_MIN = "post_comments_min";
     static final String POST_COMMENTS_MAX = "post_comments_max";
+    static final String POST_AGE_MIN = "post_age_hours_min";
+    static final String POST_AGE_MAX = "post_age_hours_max";
     static final String COMMENT_SCORE_MIN = "comment_score_min";
     static final String COMMENT_SCORE_MAX = "comment_score_max";
 

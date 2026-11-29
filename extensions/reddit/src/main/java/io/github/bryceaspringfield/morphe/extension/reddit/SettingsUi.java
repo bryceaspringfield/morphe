@@ -683,6 +683,8 @@ final class SettingsUi {
                 () -> rangeSummary(bounds, POST_COMMENTS_MIN, POST_COMMENTS_MAX),
                 p -> editRange(context, p, "Number of comments", bounds, POST_COMMENTS_MIN, POST_COMMENTS_MAX,
                         changed));
+        item(context, group, "Age in hours", () -> rangeSummary(bounds, POST_AGE_MIN, POST_AGE_MAX),
+                p -> editRange(context, p, "Age in hours", bounds, POST_AGE_MIN, POST_AGE_MAX, changed));
     }
 
     /**
@@ -906,6 +908,7 @@ final class SettingsUi {
             Store bounds = scopeBounds(scope);
             if (!rangeSummary(bounds, POST_SCORE_MIN, POST_SCORE_MAX).equals(t("Any"))) parts.add(t("score"));
             if (!rangeSummary(bounds, POST_COMMENTS_MIN, POST_COMMENTS_MAX).equals(t("Any"))) parts.add(t("comments"));
+            if (!rangeSummary(bounds, POST_AGE_MIN, POST_AGE_MAX).equals(t("Any"))) parts.add(t("age"));
         }
         if (parts.isEmpty()) return t("No filters");
         String text = String.join(", ", parts);

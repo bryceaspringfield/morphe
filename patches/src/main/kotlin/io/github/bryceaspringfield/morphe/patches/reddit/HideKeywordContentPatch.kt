@@ -925,4 +925,7 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.hideToasts() =
 private fun app.morphe.patcher.patch.BytecodePatchContext.noHaptics() {
     redirectCalls("Landroid/view/View;", "performHapticFeedback", listOf("I"), "Z", "haptic", "Disable haptic feedback")
     redirectCalls("Landroid/view/View;", "performHapticFeedback", listOf("I", "I"), "Z", "haptic", "Disable haptic feedback (flags)")
+    redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("J"), "V", "vibrate", "Disable vibration (duration)")
+    redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("Landroid/os/VibrationEffect;"), "V", "vibrate", "Disable vibration (effect)")
+    redirectCalls("Landroid/os/Vibrator;", "vibrate", listOf("[J", "I"), "V", "vibrate", "Disable vibration (pattern)")
 }
