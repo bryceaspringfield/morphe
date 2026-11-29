@@ -219,6 +219,9 @@ final class SettingsUi {
                     on -> putBoolean(HIDE_MOD_RECRUITMENT, on));
             toggle(context, navigation, "Hide toasts", () -> getBoolean(HIDE_TOASTS),
                     on -> putBoolean(HIDE_TOASTS, on));
+            toggle(context, navigation, "Hide prompts to turn on notifications", () -> getBoolean(HIDE_NOTIFICATION_PROMPTS),
+                    on -> putBoolean(HIDE_NOTIFICATION_PROMPTS, on))
+                    .setSummary(t("Skips Reddit's sheets asking to turn on notifications, such as \"Don't miss a reply\"."));
             toggle(context, navigation, "Disable haptic feedback", () -> getBoolean(NO_HAPTICS),
                     on -> putBoolean(NO_HAPTICS, on));
         }

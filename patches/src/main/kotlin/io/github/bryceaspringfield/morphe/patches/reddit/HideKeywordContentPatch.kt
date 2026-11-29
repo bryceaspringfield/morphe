@@ -650,6 +650,7 @@ val mediaOptionsPatch = bytecodePatch(
         hideToasts()
         hideModRecruitment()
         skipContentWarnings()
+        hideNotificationPrompts()
         noHaptics()
     }
 }
@@ -940,6 +941,79 @@ private fun showsGatedSheet(m: Method) =
         m.implementation?.instructions?.any {
             it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == GATED_SHEET
         } == true
+
+private val NOTIFICATION_PROMPTS = setOf(
+    "Lcom/reddit/notification/impl/reenablement/NotificationReEnablementNativeDialogScreen;",
+    "Lcom/reddit/notification/impl/reenablement/NotificationReEnablementBottomSheet;",
+    "Lcom/reddit/notification/impl/ui/bottomsheets/frequentreenablement/NotifFrequentReEnableBottomSheet;",
+)
+
+private fun createsPrompt(i: com.android.tools.smali.dexlib2.iface.instruction.Instruction) =
+    i.opcode == Opcode.NEW_INSTANCE && i.getReference<TypeReference>()?.type in NOTIFICATION_PROMPTS
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.hideNotificationPrompts() {
+    val owners = mutableListOf<com.android.tools.smali.dexlib2.iface.ClassDef>()
+    classDefForEach { classDef ->
+        if (classDef.methods.any { m -> m.implementation?.instructions?.any { createsPrompt(it) } == true }) owners.add(classDef)
+    }
+    var total = 0
+    owners.forEach { found ->
+        val owner = mutableClassDefBy(found)
+        val helpers = mutableMapOf<String, String>()
+        val added = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        owner.methods.toList().forEach { method ->
+            if (method.implementation == null) return@forEach
+            val list = method.instructions.toList()
+            list.forEachIndexed { index, instruction ->
+                if (!createsPrompt(instruction)) return@forEachIndexed
+                val screen = (instruction as OneRegisterInstruction).registerA
+                for (j in index + 1 until minOf(list.size, index + 20)) {
+                    val call = list[j]
+                    if (call.opcode != Opcode.INVOKE_STATIC) continue
+                    val ref = call.getReference<MethodReference>() ?: continue
+                    val five = call as FiveRegisterInstruction
+                    val regs = listOf(five.registerC, five.registerD, five.registerE, five.registerF, five.registerG)
+                        .take(five.registerCount)
+                    val params = ref.parameterTypes.map { it.toString() }
+                    if (ref.returnType != "V" || screen !in regs || params.any { it == "J" || it == "D" } || regs.size != params.size) continue
+                    val name = helpers.getOrPut(ref.toString()) {
+                        val helper = "morpheShowPrompt${helpers.size}"
+                        val args = params.indices.joinToString(", ") { "p$it" }
+                        added.add(
+                            ImmutableMethod(
+                                owner.type, helper,
+                                params.mapIndexed { n, t -> ImmutableMethodParameter(t, emptySet(), "a$n") },
+                                "V", AccessFlags.PRIVATE.value or AccessFlags.STATIC.value, emptySet(), null,
+                                MutableMethodImplementation(params.size + 1),
+                            ).toMutable().apply {
+                                addInstructionsWithLabels(
+                                    0,
+                                    """
+                                        invoke-static { }, $EXTENSION_CLASS->hideNotificationPrompts()Z
+                                        move-result v0
+                                        if-nez v0, :skip
+                                        invoke-static { $args }, $ref
+                                        :skip
+                                        return-void
+                                    """
+                                )
+                            }
+                        )
+                        helper
+                    }
+                    val target = com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference(
+                        owner.type, name, params, "V")
+                    method.replaceInstruction(j, BuilderInstruction35c(Opcode.INVOKE_STATIC, five.registerCount,
+                        five.registerC, five.registerD, five.registerE, five.registerF, five.registerG, target))
+                    total++
+                    break
+                }
+            }
+        }
+        added.forEach { owner.methods.add(it) }
+    }
+    logger.warning("Hide notification prompts: $total calls in ${owners.size} classes")
+}
 
 private const val NSFW_SCREEN_PACKAGE = "Lcom/reddit/screen/nsfw/"
 private const val NSFW_COMMUNITY_SHEET = "Lcom/reddit/safety/roadblocks/nsfw/NsfwCommunityBottomSheet;"

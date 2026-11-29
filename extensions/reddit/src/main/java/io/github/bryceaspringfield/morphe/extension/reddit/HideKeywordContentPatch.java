@@ -582,6 +582,16 @@ public final class HideKeywordContentPatch {
         }
     }
 
+    public static boolean hideNotificationPrompts() {
+        try {
+            boolean hide = getBoolean(HIDE_NOTIFICATION_PROMPTS);
+            if (hide) Log.i(TAG, "notification prompt skipped");
+            return hide;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
     public static boolean skipContentWarning() {
         try {
             boolean skip = !noNsfw() && (getBoolean(NO_NSFW_BLUR) || Profiles.morpheSwitch("morphe_remove_nsfw_dialog"));
