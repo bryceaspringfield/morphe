@@ -119,10 +119,20 @@ public final class SaveChooser {
                 change = findNamed(root, CHANGE);
                 if (change != null) break;
             }
+            View selected = null;
+            if (change == null) {
+                for (View root : rootViews(anyView)) {
+                    selected = selectedWatchLater(root);
+                    if (selected != null) break;
+                }
+            }
             if (change != null) {
                 Logger.printDebug(() -> "YouTube Extras: tapping the snackbar's Change button");
                 change.performClick();
                 uncheckWatchLater(anyView, 0);
+            } else if (selected != null) {
+                Logger.printDebug(() -> "YouTube Extras: the playlist sheet opened with Watch later selected; unchecking it");
+                selected.performClick();
             } else if (tries < 20) {
                 clickChangeThenUncheck(anyView, tries + 1);
             } else {
@@ -214,6 +224,17 @@ public final class SaveChooser {
     }
 
     /** The clickable row whose subtree names Watch later (by text or description). */
+    private static View selectedWatchLater(View root) {
+        View row = findRow(root);
+        if (row == null || !row.isShown()) return null;
+        String d = desc(row);
+        boolean said = (d.contains("selected") && !d.contains("not selected") && !d.contains("unselected"))
+                || (d.contains("seleccionad") && !d.contains("no seleccionad"));
+        boolean on = said || row.isSelected()
+                || (row instanceof android.widget.Checkable c && c.isChecked());
+        return on ? row : null;
+    }
+
     private static View findRow(View v) {
         if (v == null) return null;
         String d = desc(v);

@@ -139,7 +139,10 @@ final class NavTapFix {
         if (inner == null || java.lang.reflect.Proxy.isProxyClass(inner.getClass())) return;
         Object proxy = java.lang.reflect.Proxy.newProxyInstance(android.view.Window.Callback.class.getClassLoader(),
                 new Class<?>[]{android.view.Window.Callback.class}, (o, m, args) -> {
-                    if ("dispatchTouchEvent".equals(m.getName()) && args != null && args[0] instanceof MotionEvent) onWindowTouch((MotionEvent) args[0]);
+                    if ("dispatchTouchEvent".equals(m.getName()) && args != null && args[0] instanceof MotionEvent) {
+                        onWindowTouch((MotionEvent) args[0]);
+                        SwipeNotInterested.onWindowTouch((MotionEvent) args[0]);
+                    }
                     try {
                         return m.invoke(inner, args);
                     } catch (java.lang.reflect.InvocationTargetException ite) {
