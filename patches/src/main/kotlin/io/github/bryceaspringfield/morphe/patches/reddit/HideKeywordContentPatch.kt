@@ -647,6 +647,8 @@ val mediaOptionsPatch = bytecodePatch(
         captionsOnByDefault()
         mediaLinksInApp()
         nsfwBlurSwitch()
+        hideToasts()
+        noHaptics()
     }
 }
 
@@ -885,4 +887,42 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.keepBarsShown() {
         hooked++
     }
     logger.info("Bars kept shown on scroll: hooked $hooked of ${implementers.size} screens of $listener")
+}
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.redirectCalls(
+    owner: String, name: String, params: List<String>, ret: String, hook: String, label: String
+) {
+    fun matches(i: com.android.tools.smali.dexlib2.iface.instruction.Instruction) =
+        i.opcode == Opcode.INVOKE_VIRTUAL && i.getReference<MethodReference>()?.let {
+            it.definingClass == owner && it.name == name && it.parameterTypes.map { p -> p.toString() } == params
+        } == true
+    val found = mutableListOf<com.android.tools.smali.dexlib2.iface.ClassDef>()
+    classDefForEach { classDef ->
+        if (classDef.type.startsWith("Lapp/morphe/") || classDef.type.startsWith("Lio/github/bryceaspringfield/")) return@classDefForEach
+        if (classDef.methods.any { m -> m.implementation?.instructions?.any { matches(it) } == true }) found.add(classDef)
+    }
+    val target = com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference(
+        EXTENSION_CLASS, hook, listOf(owner) + params, ret)
+    var total = 0
+    found.forEach { classDef ->
+        mutableClassDefBy(classDef).methods.forEach { method ->
+            if (method.implementation == null) return@forEach
+            method.instructions.toList().forEachIndexed { index, instruction ->
+                if (!matches(instruction)) return@forEachIndexed
+                val i = instruction as com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
+                method.replaceInstruction(index, BuilderInstruction35c(Opcode.INVOKE_STATIC, i.registerCount,
+                    i.registerC, i.registerD, i.registerE, i.registerF, i.registerG, target))
+                total++
+            }
+        }
+    }
+    logger.warning("$label: $total calls redirected")
+}
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.hideToasts() =
+    redirectCalls("Landroid/widget/Toast;", "show", emptyList(), "V", "showToast", "Hide toasts")
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.noHaptics() {
+    redirectCalls("Landroid/view/View;", "performHapticFeedback", listOf("I"), "Z", "haptic", "Disable haptic feedback")
+    redirectCalls("Landroid/view/View;", "performHapticFeedback", listOf("I", "I"), "Z", "haptic", "Disable haptic feedback (flags)")
 }

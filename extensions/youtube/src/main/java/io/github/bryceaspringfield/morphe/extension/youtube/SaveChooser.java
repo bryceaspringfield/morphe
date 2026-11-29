@@ -65,7 +65,7 @@ public final class SaveChooser {
     private static void scan(View v) {
         if (v.isClickable() && !HOOKED.contains(v)) {
             String d = desc(v);
-            if (isOneOf(d, UNSAVED, true) || isOneOf(d, SAVED, false)) {
+            if (isOneOf(d, UNSAVED, true) || isOneOf(d, SAVED, true)) {
                 HOOKED.add(v);
                 v.setOnTouchListener(SaveChooser::onTouch);
             }
@@ -76,7 +76,7 @@ public final class SaveChooser {
     private static boolean onTouch(View v, MotionEvent e) {
         if (!XSettings.SAVE_OPENS_CHOOSER.get()) return false;
         String d = desc(v);
-        if (!isOneOf(d, UNSAVED, true) || isOneOf(d, SAVED, false)) return false;
+        if (!isOneOf(d, UNSAVED, true) || isOneOf(d, SAVED, true)) return false;
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
         if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
         if (e.getEventTime() - e.getDownTime() > 500) return false;
@@ -91,11 +91,22 @@ public final class SaveChooser {
 
     private static void waitSavedThenOpen(View v, int tries) {
         Utils.runOnMainThreadDelayed(() -> {
-            if (isOneOf(desc(v), SAVED, false)) {
+            View change = null;
+            for (View root : rootViews(v)) {
+                change = findNamed(root, CHANGE);
+                if (change != null) break;
+            }
+            if (change != null) {
+                Logger.printDebug(() -> "YouTube Extras: Save button saved; tapping the snackbar's Change button");
+                change.performClick();
+                uncheckWatchLater(v.getRootView(), 0);
+            } else if (isOneOf(desc(v), SAVED, true)) {
                 v.performClick();
                 uncheckWatchLater(v.getRootView(), 0);
-            } else if (tries < 15) {
+            } else if (tries < 25) {
                 waitSavedThenOpen(v, tries + 1);
+            } else {
+                Logger.printDebug(() -> "YouTube Extras: Save button never showed saved: " + desc(v));
             }
         }, 150);
     }

@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.concurrent.ConcurrentHashMap;
 
 import app.morphe.extension.shared.Logger;
 
@@ -22,7 +21,7 @@ public final class AutoReason {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Map<View, Runnable> WAITING = new WeakHashMap<>();
-    private static final Set<String> ANSWERED = ConcurrentHashMap.newKeySet();
+    private static final Set<View> ANSWERED = java.util.Collections.newSetFromMap(new WeakHashMap<>());
 
     private AutoReason() {
     }
@@ -39,6 +38,7 @@ public final class AutoReason {
                 @Override
                 public void onViewDetachedFromWindow(View v) {
                     disarm(v);
+                    ANSWERED.remove(v);
                 }
             });
             if (root.isAttachedToWindow()) arm(root);
@@ -75,7 +75,7 @@ public final class AutoReason {
                 Logger.printDebug(() -> "YouTube Extras: automatic reason skipped, another window is open");
                 return;
             }
-            if (key != null && !ANSWERED.add(key)) return;
+            if (!ANSWERED.add(root)) return;
             Logger.printDebug(() -> "YouTube Extras: automatic reason, tapping Tell us why after " + WAIT_MS + " ms (" + key + ")");
             why.performClick();
             MAIN.postDelayed(() -> pick(0), 600);
@@ -108,9 +108,53 @@ public final class AutoReason {
             final CharSequence text = label(choice);
             Logger.printDebug(() -> "YouTube Extras: automatic reason sent: " + text + " (of " + shown.size() + " reasons)");
             choice.performClick();
+            MAIN.postDelayed(() -> submit(0), 400);
         } catch (Throwable t) {
             Logger.printException(() -> "YouTube Extras: automatic reason, pick failed", t);
         }
+    }
+
+    private static final String[] SUBMIT = {"submit", "enviar", "send", "done", "listo"};
+
+    private static void submit(int attempt) {
+        try {
+            for (View w : windows()) {
+                View b = findButton(w);
+                if (b != null) {
+                    Logger.printDebug(() -> "YouTube Extras: automatic reason, tapping Submit");
+                    b.performClick();
+                    return;
+                }
+            }
+            if (attempt < 4) MAIN.postDelayed(() -> submit(attempt + 1), 400);
+        } catch (Throwable t) {
+            Logger.printException(() -> "YouTube Extras: automatic reason, submit failed", t);
+        }
+    }
+
+    private static View findButton(View v) {
+        if (v == null || !v.isShown()) return null;
+        CharSequence d = v.getContentDescription();
+        CharSequence x = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getText() : null;
+        for (CharSequence c : new CharSequence[]{d, x}) {
+            if (c == null) continue;
+            String t = c.toString().toLowerCase(Locale.ROOT).trim();
+            for (String n : SUBMIT) {
+                if (t.equals(n)) {
+                    View p = v;
+                    while (p != null && !p.isClickable()) p = p.getParent() instanceof View ? (View) p.getParent() : null;
+                    if (p != null && p.isEnabled()) return p;
+                }
+            }
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View r = findButton(g.getChildAt(i));
+                if (r != null) return r;
+            }
+        }
+        return null;
     }
 
     static boolean dontLike(CharSequence reason) {

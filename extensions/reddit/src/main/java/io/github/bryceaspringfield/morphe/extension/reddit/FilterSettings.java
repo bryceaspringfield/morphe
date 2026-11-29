@@ -106,6 +106,8 @@ final class FilterSettings {
     // Navigation.
     static final String HIDE_INBOX_TAB = "hide_inbox_tab";
     static final String HIDE_MENU_BADGE = "hide_menu_badge";
+    static final String HIDE_TOASTS = "hide_toasts";
+    static final String NO_HAPTICS = "no_haptics";
     static final String KEEP_BARS = "keep_bars_shown";
     static final String CAPTIONS_ON = "captions_on_by_default";
     static final String MEDIA_LINKS = "media_links_in_app";

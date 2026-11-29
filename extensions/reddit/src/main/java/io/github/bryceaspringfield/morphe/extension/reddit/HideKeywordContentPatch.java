@@ -535,6 +535,32 @@ public final class HideKeywordContentPatch {
         }
     }
 
+    public static void showToast(android.widget.Toast toast) {
+        try {
+            if (getBoolean(HIDE_TOASTS)) return;
+        } catch (Exception ignored) {
+        }
+        toast.show();
+    }
+
+    public static boolean haptic(android.view.View view, int type) {
+        if (noHaptics()) return false;
+        return view.performHapticFeedback(type);
+    }
+
+    public static boolean haptic(android.view.View view, int type, int flags) {
+        if (noHaptics()) return false;
+        return view.performHapticFeedback(type, flags);
+    }
+
+    private static boolean noHaptics() {
+        try {
+            return getBoolean(NO_HAPTICS);
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
     public static boolean hideMenuBadge() {
         try {
             return getBoolean(HIDE_MENU_BADGE);

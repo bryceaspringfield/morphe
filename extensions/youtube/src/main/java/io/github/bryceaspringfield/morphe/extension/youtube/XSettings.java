@@ -1,6 +1,7 @@
 package io.github.bryceaspringfield.morphe.extension.youtube;
 
 import static java.lang.Boolean.FALSE;
+import static java.lang.Boolean.TRUE;
 
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.StringSetting;
@@ -78,7 +79,7 @@ public final class XSettings {
 
     public static final BooleanSetting CHAT_AVATAR_CHANNEL = new BooleanSetting("yx_chat_avatar_channel", true);
 
-    public static final BooleanSetting FIX_NAVIGATION_TAPS = new BooleanSetting("yx_fix_navigation_taps", FALSE);
+    public static final BooleanSetting FIX_NAVIGATION_TAPS = new BooleanSetting("yx_fix_navigation_taps", TRUE);
     public static final BooleanSetting FIX_NETWORK_RECOVERY = new BooleanSetting("yx_fix_network_recovery", FALSE);
 
     public static final BooleanSetting DEBUG = new BooleanSetting("yx_debug", FALSE);
