@@ -3,6 +3,8 @@ package io.github.bryceaspringfield.morphe.patches.reddit
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
+import org.w3c.dom.Element
 import app.morphe.patcher.string
 import io.github.bryceaspringfield.morphe.patches.reddit.Constants.COMPATIBILITY_REDDIT
 import java.util.logging.Logger
@@ -22,16 +24,36 @@ private object NeutralTokensConstructor : Fingerprint(
     }
 )
 
+private val amoledResourcePatch = resourcePatch {
+    execute {
+        var changed = 0
+        listOf("res/values-night/colors.xml", "res/values-night-v8/colors.xml").forEach { path ->
+            if (!get(path).exists()) return@forEach
+            document(path).use { document ->
+                val colors = document.getElementsByTagName("color")
+                for (i in 0 until colors.length) {
+                    val color = colors.item(i) as Element
+                    if (color.getAttribute("name") == "neutral_background") {
+                        color.textContent = "#ff000000"
+                        changed++
+                    }
+                }
+            }
+        }
+        if (changed == 0) amoledLogger.warning("Could not find the night neutral_background color; the background stays gray")
+        else amoledLogger.info("Pure black background: set $changed night neutral_background colors to black")
+    }
+}
+
 @Suppress("unused")
 val amoledBackgroundPatch = bytecodePatch(
     name = "Pure black background",
-    description = "Adds a switch, off until turned on in Settings > Morphe, which shows the background and surfaces " +
-            "of a dark theme in pure black instead of Reddit's dark gray, for OLED screens. " +
-            "",
-    default = true,
+    description = "Shows Reddit's dark theme background in pure black instead of dark gray, for OLED screens; " +
+            "a switch in Settings > Morphe also turns the dark theme's Compose surfaces black.",
+    default = false,
 ) {
     compatibleWith(COMPATIBILITY_REDDIT)
-    dependsOn(keywordFilterSettingsPatch)
+    dependsOn(keywordFilterSettingsPatch, amoledResourcePatch)
 
     execute {
         val method = NeutralTokensConstructor.methodOrNull
