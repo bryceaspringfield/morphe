@@ -139,7 +139,7 @@ final class SwipeNotInterested {
 
     static void onWindowTouch(MotionEvent e) {
         View rv = feedRef.get();
-        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) Logger.printDebug(() -> "YouTube Extras: swipe touch, list " + (rv != null) + ", switch " + XSettings.SWIPE_NOT_INTERESTED.get());
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) Logger.printDebug(() -> "YouTube Extras: swipe touch, list " + (feedRef.get() != null) + ", switch " + XSettings.SWIPE_NOT_INTERESTED.get());
         if (rv == null || !XSettings.SWIPE_NOT_INTERESTED.get()) return;
         try {
             if (!rv.isAttachedToWindow() || !rv.isShown()) return;
@@ -148,8 +148,18 @@ final class SwipeNotInterested {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 float x = e.getRawX() - at[0];
                 float y = e.getRawY() - at[1];
-                if (x < 0 || y < 0 || x > rv.getWidth() || y > rv.getHeight()) return;
-                if (sidewaysUnder(rv, e.getRawX(), e.getRawY())) return;
+                if (x < 0 || y < 0 || x > rv.getWidth() || y > rv.getHeight()) {
+                    View fresh = findFeed(rv.getRootView());
+                    if (fresh != null && fresh != rv) {
+                        attach(fresh);
+                        rv = fresh;
+                        rv.getLocationOnScreen(at);
+                        x = e.getRawX() - at[0];
+                        y = e.getRawY() - at[1];
+                    }
+                }
+                if (x < 0 || y < 0 || x > rv.getWidth() || y > rv.getHeight()) { View lv = rv; int lx = at[0], ly = at[1]; float rx = e.getRawX(), ry = e.getRawY(); Logger.printDebug(() -> "YouTube Extras: swipe outside the list " + lv.getClass().getName() + " at " + lx + "," + ly + " size " + lv.getWidth() + "x" + lv.getHeight() + " touch " + (int) rx + "," + (int) ry); return; }
+                if (sidewaysUnder(rv, e.getRawX(), e.getRawY())) { Logger.printDebug(() -> "YouTube Extras: swipe on a sideways list"); return; }
             }
             MotionEvent local = MotionEvent.obtain(e);
             local.setLocation(e.getRawX() - at[0], e.getRawY() - at[1]);
@@ -210,7 +220,7 @@ final class SwipeNotInterested {
             int action = e.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
                 abortDrag();
-                if (!XSettings.SWIPE_NOT_INTERESTED.get() || !enabled() || busy() || !isVerticalRv(rv)) return;
+                if (!XSettings.SWIPE_NOT_INTERESTED.get() || !enabled() || busy() || !isVerticalRv(rv)) { Logger.printDebug(() -> "YouTube Extras: swipe gate enabled=" + enabled() + " busy=" + busy() + " vertical=" + isVerticalRv(rv) + " tab=" + tab); return; }
                 downX = e.getX();
                 downY = e.getY();
                 View card = childUnder(rv, downX, downY);
