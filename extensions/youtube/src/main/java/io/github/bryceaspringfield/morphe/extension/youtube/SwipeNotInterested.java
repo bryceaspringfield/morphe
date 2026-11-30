@@ -124,7 +124,13 @@ final class SwipeNotInterested {
         if (!(rv instanceof ViewGroup g)) return null;
         for (int k = g.getChildCount() - 1; k >= 0; k--) {
             View c = g.getChildAt(k);
-            if (c.getVisibility() == View.VISIBLE && x >= c.getLeft() && x <= c.getRight() && y >= c.getTop() && y <= c.getBottom()) return c;
+            if (c.getVisibility() != View.VISIBLE) continue;
+            int[] rvAt = new int[2];
+            int[] cAt = new int[2];
+            rv.getLocationOnScreen(rvAt);
+            c.getLocationOnScreen(cAt);
+            float sx = rvAt[0] + x, sy = rvAt[1] + y;
+            if (sx >= cAt[0] && sx <= cAt[0] + c.getWidth() && sy >= cAt[1] && sy <= cAt[1] + c.getHeight()) return c;
         }
         return null;
     }
