@@ -19,9 +19,10 @@ public final class Amoled {
 
     private static long darken(long value) {
         if (!getBoolean(AMOLED)) return value;
-        int red = (int) (value >>> 16 & 0xFFL);
-        int green = (int) (value >>> 8 & 0xFFL);
-        int blue = (int) (value & 0xFFL);
-        return (red + green + blue) / 3 < 128 ? value & 0xFF00000000L : value;
+        if ((value & 0x3FL) != 0) return value;
+        int red = (int) (value >>> 48 & 0xFFL);
+        int green = (int) (value >>> 40 & 0xFFL);
+        int blue = (int) (value >>> 32 & 0xFFL);
+        return (red + green + blue) / 3 < 128 ? value & 0xFF00000000000000L : value;
     }
 }
