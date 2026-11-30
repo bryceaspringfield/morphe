@@ -13,6 +13,10 @@ final class Features {
         return false;
     }
 
+    static boolean startPage() {
+        return false;
+    }
+
     static boolean trending() {
         return false;
     }

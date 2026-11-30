@@ -222,8 +222,36 @@ final class SettingsUi {
             toggle(context, navigation, "Hide prompts to turn on notifications", () -> getBoolean(HIDE_NOTIFICATION_PROMPTS),
                     on -> putBoolean(HIDE_NOTIFICATION_PROMPTS, on))
                     .setSummary(t("Skips Reddit's sheets asking to turn on notifications, such as \"Don't miss a reply\"."));
+            toggle(context, navigation, "Hide snackbars", () -> getBoolean(HIDE_SNACKBARS),
+                    on -> putBoolean(HIDE_SNACKBARS, on))
+                    .setSummary(t("Hides the short bottom messages such as Post hidden, Saved, and Joined. The Hide toasts switch covers only system toasts."));
+            toggle(context, navigation, "Hide crosspost suggestions", () -> getBoolean(HIDE_CROSSPOST_SUGGESTIONS),
+                    on -> putBoolean(HIDE_CROSSPOST_SUGGESTIONS, on))
+                    .setSummary(t("Hides the bottom sheet that offers to crosspost a post right after you submit it."));
             toggle(context, navigation, "Disable haptic feedback", () -> getBoolean(NO_HAPTICS),
                     on -> putBoolean(NO_HAPTICS, on));
+        }
+
+        if (Features.startPage()) {
+            item(context, navigation, "Start page", () -> startPageSummary(), p -> {
+                String[] pages = {START_PAGE_HOME, START_PAGE_POPULAR, START_PAGE_LATEST, START_PAGE_SUBREDDIT};
+                Dialogs.choose(context, t("Start page"), t(new String[]{"Home", "Popular", "Latest", "A community"}),
+                        startPageIndex(pages), which -> {
+                            if (which == pages.length - 1) {
+                                askText(context, t("A community"), t("Community name, without the r/"), name -> {
+                                    String community = name.trim();
+                                    if (community.startsWith("r/")) community = community.substring(2).trim();
+                                    if (community.isEmpty()) return;
+                                    putString(START_PAGE, START_PAGE_SUBREDDIT);
+                                    putString(START_PAGE_SUBREDDIT_NAME, community);
+                                    run(() -> p.setSummary(startPageSummary()));
+                                });
+                                return;
+                            }
+                            putString(START_PAGE, pages[which]);
+                            run(() -> p.setSummary(startPageSummary()));
+                        });
+            }).setSummary(t("The page Reddit opens when it starts. A change takes effect the next time Reddit starts."));
         }
 
         if (Features.media()) {
@@ -267,6 +295,10 @@ final class SettingsUi {
                         .setSummary(t("Shows the Morphe icon for Reddit on the home screen and in the app list."));
             }
         }
+        toggle(context, morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout"),
+                "Disable rolling number animation", () -> getBoolean(NO_ROLLING_NUMBERS),
+                on -> putBoolean(NO_ROLLING_NUMBERS, on))
+                .setSummary(t("Shows a new vote or comment count at once, without the animation that rolls the digits."));
         if (Subreddits.available()) {
             PreferenceCategory wording = newCategory(context, screen, "Wording");
             toggle(context, wording, "Say subreddits", () -> getBoolean(SAY_SUBREDDITS), on -> {
@@ -274,6 +306,12 @@ final class SettingsUi {
                 restartNeeded();
             }).setSummary(t("Uses the word subreddit throughout Reddit's text, in English and Spanish."));
         }
+
+        PreferenceCategory amoled = morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout");
+        toggle(context, amoled, "Pure black background", () -> getBoolean(AMOLED), on -> {
+            putBoolean(AMOLED, on);
+            restartNeeded();
+        }).setSummary(t("Shows a pure black background instead of Reddit's dark gray while a dark theme is on."));
 
         PreferenceCategory search = newCategory(context, screen, "Search");
         adopt(screen, search, "morphe_hide_ask_button");
@@ -1158,6 +1196,25 @@ final class SettingsUi {
             return true;
         });
         return preference;
+    }
+
+    private static int startPageIndex(String[] pages) {
+        String page = startPage();
+        for (int i = 0; i < pages.length; i++) {
+            if (pages[i].equals(page)) return i;
+        }
+        return 0;
+    }
+
+    private static String startPageSummary() {
+        String page = startPage();
+        if (page.equals(START_PAGE_POPULAR)) return t("Popular");
+        if (page.equals(START_PAGE_LATEST)) return t("Latest");
+        if (page.equals(START_PAGE_SUBREDDIT)) {
+            String name = getString(START_PAGE_SUBREDDIT_NAME, "");
+            return name.isEmpty() ? t("A community") : Strings.f("r/%s", name);
+        }
+        return t("Home");
     }
 
     /**
