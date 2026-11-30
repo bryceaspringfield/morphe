@@ -17,7 +17,7 @@ internal object Constants {
             AppTarget(
                 version = "2026.48.0",
                 minSdk = 29,
-                isExperimental = true
+                isExperimental = false
             )
         )
     )
