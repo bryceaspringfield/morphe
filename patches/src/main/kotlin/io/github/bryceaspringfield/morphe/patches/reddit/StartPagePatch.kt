@@ -28,11 +28,14 @@ val startPagePatch = bytecodePatch(
 
     finalize {
         enableFeature("startPage")
-        val extract = mutableClassDefByOrNull(MAIN_ACTIVITY)?.methods?.firstOrNull {
-            it.name == "F" && it.returnType == SCREEN_DEEPLINKER &&
+        val candidates = mutableClassDefByOrNull(MAIN_ACTIVITY)?.methods?.filter {
+            it.returnType == SCREEN_DEEPLINKER &&
                     it.parameterTypes.map { type -> type.toString() } == listOf("Landroid/content/Intent;") &&
+                    it.implementation != null &&
                     it.instructions.any { instruction -> instruction.opcode == Opcode.RETURN_OBJECT }
-        }
+        }.orEmpty()
+        if (candidates.size > 1) startPageLogger.warning("MainActivity has ${candidates.size} deep-link extractors; the start page stays Home")
+        val extract = candidates.singleOrNull()
         if (extract == null) {
             startPageLogger.warning("MainActivity's deep-link extractor is missing; the start page stays Home")
             return@finalize
@@ -42,6 +45,7 @@ val startPagePatch = bytecodePatch(
             """
                 invoke-static { {reg} }, $START_PAGE_EXTENSION->launchDeeplinker(Ljava/lang/Object;)Ljava/lang/Object;
                 move-result-object {reg}
+                check-cast {reg}, $SCREEN_DEEPLINKER
             """
         )
         startPageLogger.info("Start page hooked MainActivity's deep-link extractor")
