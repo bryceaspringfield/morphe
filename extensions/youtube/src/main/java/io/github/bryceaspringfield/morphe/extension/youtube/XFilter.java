@@ -103,6 +103,14 @@ public final class XFilter extends Filter {
             }
             if (XSettings.DEBUG.get()) Logger.printDebug(() -> "YouTube Extras: card " + path + " " + card.videoId + " [" + card.text.replace('\n', '|') + "]");
         }
+        if (isVideoCard(path) && XSettings.HIDE_DISLIKE_SHARE.get()) {
+            VideoItem card = VideoItem.parse(buffer, path);
+            if (card.videoId != null && !card.playlist && !card.mix && DislikeShare.hidden(card.videoId)) {
+                if (XSettings.DEBUG.get()) Logger.printDebug(() -> "YouTube Extras: " + place + " " + card + " HIDDEN by dislike share");
+                if (homeOrRelated(contextInterface)) Feedback.onHidden(card, "dislike share");
+                return true;
+            }
+        }
         boolean filters = applies(place);
         if (!filters && ("off".equals(XSettings.AUTO_WATCHED.get()) || !watchedPlace(contextInterface))) return false;
         VideoItem item = VideoItem.parse(buffer, path);

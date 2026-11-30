@@ -80,6 +80,9 @@ public final class SettingsUi {
             multi(ctx, filters, XSettings.TOPICS, "yx_topics_list", "topics", "topics_summary", topicLabels, Topics.KEYS);
             multi(ctx, filters, XSettings.HIDDEN_CATEGORIES, "yx_categories_list", "categories", "categories_summary",
                     Categories.ALL, Categories.ALL);
+            toggle(ctx, filters, XSettings.HIDE_DISLIKE_SHARE, "dislike_share", "dislike_share_summary");
+            text(ctx, filters, XSettings.DISLIKE_SHARE_PERCENT, "dislike_share_percent", "dislike_share_percent_summary", false);
+            text(ctx, filters, XSettings.DISLIKE_SHARE_MIN_VOTES, "dislike_share_min_votes", "dislike_share_min_votes_summary", false);
 
             PreferenceCategory where = category(ctx, feed, "cat_where");
             toggle(ctx, where, XSettings.APPLY_HOME, "apply_home", null);

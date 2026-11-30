@@ -36,6 +36,9 @@ public final class XSettings {
     public static final StringSetting RESUGGESTED_LIMIT = new StringSetting("yx_resuggested_limit", "3");
     public static final StringSetting RESUGGESTED_GAP = new StringSetting("yx_resuggested_gap_s", "600");
     public static final BooleanSetting HIDE_PAST_STREAMS = new BooleanSetting("yx_hide_past_streams", FALSE);
+    public static final BooleanSetting HIDE_DISLIKE_SHARE = new BooleanSetting("yx_hide_dislike_share", FALSE);
+    public static final StringSetting DISLIKE_SHARE_PERCENT = new StringSetting("yx_dislike_share_percent", "30");
+    public static final StringSetting DISLIKE_SHARE_MIN_VOTES = new StringSetting("yx_dislike_share_min_votes", "50");
 
     public static final StringSetting TOPICS = new StringSetting("yx_topics", "");
     public static final StringSetting HIDDEN_CHANNELS = new StringSetting("yx_hidden_channels", "");

@@ -55,6 +55,15 @@ final class Strings {
         put("max_age_summary", "Days (30), weeks (8w), months (6m), or years (2y); blank shows every age",
                 "Días (30), semanas (8w), meses (6m) o años (2y); en blanco muestra todas las edades");
         put("members_only", "Hide members-only videos", "Ocultar videos solo para miembros");
+        put("dislike_share", "Hide videos by dislike share", "Ocultar videos por la proporción de No me gusta");
+        put("dislike_share_summary", "Hides a feed video when its Return YouTube Dislike dislikes are at least the percentage of all its votes and its votes total at least the minimum below; a video whose votes are unknown is shown",
+                "Oculta un video del feed cuando sus No me gusta de Return YouTube Dislike son al menos el porcentaje de todos sus votos y la suma de sus votos es al menos el mínimo de abajo; un video cuyos votos son desconocidos se muestra");
+        put("dislike_share_percent", "Dislike percentage", "Porcentaje de No me gusta");
+        put("dislike_share_percent_summary", "30 hides a video whose dislikes are 30% of its votes or more; 1 to 100",
+                "30 oculta un video cuyos No me gusta son el 30% de sus votos o más; 1 a 100");
+        put("dislike_share_min_votes", "Minimum vote count", "Mínimo de votos");
+        put("dislike_share_min_votes_summary", "50; a video whose likes and dislikes total fewer is shown",
+                "50; un video cuya suma de Me gusta y No me gusta es menor se muestra");
         put("members_only_summary", "Videos only a channel's paying members can watch, in every feed",
                 "Videos que solo pueden ver los miembros de pago de un canal, en todos los feeds");
         put("upcoming", "Hide upcoming premieres and scheduled streams", "Ocultar estrenos y directos programados");
