@@ -308,6 +308,12 @@ final class SettingsUi {
                 "Disable rolling number animation", () -> getBoolean(NO_ROLLING_NUMBERS),
                 on -> putBoolean(NO_ROLLING_NUMBERS, on))
                 .setSummary(t("Shows a new vote or comment count at once, without the animation that rolls the digits."));
+        if (Features.goldEffects()) {
+            toggle(context, morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout"),
+                    "No Gold effects", () -> getBoolean(NO_GOLD_EFFECTS),
+                    on -> putBoolean(NO_GOLD_EFFECTS, on))
+                    .setSummary(t("Hides the gold animation, glow, and shimmer on posts and comments given Gold."));
+        }
         if (Subreddits.available()) {
             PreferenceCategory wording = newCategory(context, screen, "Wording");
             toggle(context, wording, "Say subreddits", () -> getBoolean(SAY_SUBREDDITS), on -> {

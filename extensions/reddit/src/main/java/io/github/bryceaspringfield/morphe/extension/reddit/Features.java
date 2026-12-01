@@ -33,7 +33,11 @@ final class Features {
         return false;
     }
 
+<<<<<<< HEAD
     static boolean gold() {
+=======
+    static boolean goldEffects() {
+>>>>>>> 49b48b1 (Reddit: No Gold effects switch in Settings > Morphe (off by default))
         return false;
     }
 }

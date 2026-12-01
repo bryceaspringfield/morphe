@@ -141,6 +141,7 @@ final class FilterSettings {
     static final String NO_HAPTICS = "no_haptics";
     static final String KEEP_BARS = "keep_bars_shown";
     static final String NO_ROLLING_NUMBERS = "no_rolling_numbers";
+    static final String NO_GOLD_EFFECTS = "no_gold_effects";
     static final String CAPTIONS_ON = "captions_on_by_default";
     static final String MEDIA_LINKS = "media_links_in_app";
     static final String NO_NSFW_BLUR = "no_nsfw_caution";
