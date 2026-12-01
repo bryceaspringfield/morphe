@@ -382,8 +382,11 @@ final class SettingsUi {
         nestCategories(context, manager, screen);
         groupNsfw(context, screen);
         SettingsSearch.toolbarButton(fragment, screen, () ->
-                item(context, screen, "Search settings", () -> null, p -> SettingsSearch.show(context, screen, p))
-                        .setOrder(-1));
+                {
+                    Preference row = item(context, screen, "Search settings", () -> null, p -> SettingsSearch.show(context, screen, p));
+                    row.setOrder(-1);
+                    row.setKey("kwf_settings_search");
+                });
     }
 
     // region 18+
