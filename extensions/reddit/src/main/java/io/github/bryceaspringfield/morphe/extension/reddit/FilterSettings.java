@@ -72,6 +72,13 @@ final class FilterSettings {
     static final String SAY_SUBREDDITS = "say_subreddits";
     static final String AMOLED = "amoled";
     static final String LAUNCHERS_BEFORE = "launchers_before";
+    static final String SCREEN_REFRESH_RATE = "screen_refresh_rate";
+    static final String REFRESH_RATE_DEFAULT = "default";
+    static final String REFRESH_RATE_60 = "60";
+    static final String REFRESH_RATE_90 = "90";
+    static final String REFRESH_RATE_120 = "120";
+    static final String[] REFRESH_RATE_KEYS = {REFRESH_RATE_DEFAULT, REFRESH_RATE_60, REFRESH_RATE_90, REFRESH_RATE_120};
+    static final String[] REFRESH_RATE_LABELS = {"Default", "60", "90", "120"};
 
     // Where the post filters apply.
     static final String PLACES = "places";

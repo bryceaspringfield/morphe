@@ -24,4 +24,8 @@ final class Features {
     static boolean media() {
         return false;
     }
+
+    static boolean refreshRate() {
+        return false;
+    }
 }

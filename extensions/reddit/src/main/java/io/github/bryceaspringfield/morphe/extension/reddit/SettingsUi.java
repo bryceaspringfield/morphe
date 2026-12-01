@@ -313,6 +313,13 @@ final class SettingsUi {
             restartNeeded();
         }).setSummary(t("Shows a pure black background instead of Reddit's dark gray while a dark theme is on."));
 
+        if (Features.refreshRate()) {
+            PreferenceCategory refreshRate = morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout");
+            listRow(context, refreshRate, "Screen refresh rate", REFRESH_RATE_KEYS, REFRESH_RATE_LABELS,
+                    () -> getString(SCREEN_REFRESH_RATE, REFRESH_RATE_DEFAULT),
+                    value -> putString(SCREEN_REFRESH_RATE, value));
+        }
+
         PreferenceCategory search = newCategory(context, screen, "Search");
         adopt(screen, search, "morphe_hide_ask_button");
         if (Features.trending()) {
@@ -1237,6 +1244,33 @@ final class SettingsUi {
             return true;
         });
         return row;
+    }
+
+    private static Preference listRow(Context context, PreferenceGroup group, String title, String[] keys,
+                                      String[] labels, Supplier<String> get, java.util.function.Consumer<String> set) {
+        Preference row = new Preference(context);
+        wrapTitle(row);
+        row.setPersistent(false);
+        row.setTitle(t(title));
+        group.addPreference(row);
+        row.setSummary(t(labelFor(keys, labels, get.get())));
+        row.setOnPreferenceClickListener(p -> {
+            Dialogs.choose(context, t(title), labels, indexOf(keys, get.get()), which -> {
+                set.accept(keys[which]);
+                row.setSummary(t(labels[which]));
+            });
+            return true;
+        });
+        return row;
+    }
+
+    private static int indexOf(String[] keys, String value) {
+        for (int i = 0; i < keys.length; i++) if (keys[i].equals(value)) return i;
+        return 0;
+    }
+
+    private static String labelFor(String[] keys, String[] labels, String value) {
+        return labels[indexOf(keys, value)];
     }
 
     /**
