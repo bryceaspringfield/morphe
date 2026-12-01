@@ -8,7 +8,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.cloneMutable
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import io.github.bryceaspringfield.morphe.patches.reddit.Constants.COMPATIBILITY_REDDIT
 import java.util.logging.Logger
@@ -32,10 +32,10 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.settingsRowsHook() {
         return
     }
     reads.sortedByDescending { it }.forEach { read ->
-        val holder = method.getInstruction<ThreeRegisterInstruction>(read).registerA
+        val holder = method.getInstruction<OneRegisterInstruction>(read).registerA
         method.addInstructions(
             read + 1,
-            "invoke-static { v$holder }, $PROMOTIONS_EXTENSION_CLASS->filterPromoSet(Ljava/util/Set;)Ljava/util/Set;\n" +
+            "invoke-static/range { v$holder .. v$holder }, $PROMOTIONS_EXTENSION_CLASS->filterPromoSet(Ljava/util/Set;)Ljava/util/Set;\n" +
                     "move-result-object v$holder"
         )
     }
@@ -56,10 +56,10 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.drawerRowsHook() {
         return
     }
     puts.sortedByDescending { it.first }.forEach { (index, instruction) ->
-        val holder = (instruction as ThreeRegisterInstruction).registerA
+        val holder = (instruction as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).registerA
         method.addInstructions(
             index,
-            "invoke-static { v$holder }, $PROMOTIONS_EXTENSION_CLASS->filterDrawerItems(Ljava/util/List;)Ljava/util/List;\n" +
+            "invoke-static/range { v$holder .. v$holder }, $PROMOTIONS_EXTENSION_CLASS->filterDrawerItems(Ljava/util/List;)Ljava/util/List;\n" +
                     "move-result-object v$holder"
         )
     }
