@@ -33,15 +33,15 @@ final class Features {
         return false;
     }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
     static boolean gold() {
-=======
+        return false;
+    }
+
     static boolean goldEffects() {
->>>>>>> 49b48b1 (Reddit: No Gold effects switch in Settings > Morphe (off by default))
-=======
+        return false;
+    }
+
     static boolean hidePremiumPromos() {
->>>>>>> 9a184cd (Reddit Hide Premium and ad promotions: a switch filters Premium upsells and Advertise on Reddit rows from the settings screen, the navigation drawer, and the Pro promo banners)
         return false;
     }
 }
