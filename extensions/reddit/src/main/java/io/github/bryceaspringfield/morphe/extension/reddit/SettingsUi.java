@@ -287,6 +287,13 @@ final class SettingsUi {
                     .setSummary(t("Keeps Reddit's network stack off QUIC (HTTP/3), so its requests go over TCP."));
         }
 
+        if (Features.hidePremiumPromos()) {
+            PreferenceCategory promotions = newCategory(context, screen, "Promotions");
+            toggle(context, promotions, "Hide Premium and ad promotions", () -> getBoolean(HIDE_PREMIUM_PROMOS),
+                    on -> putBoolean(HIDE_PREMIUM_PROMOS, on))
+                    .setSummary(t("Hides Reddit Premium upsells and the Advertise on Reddit rows in the settings screen, the navigation drawer, and the profile and business promo banners."));
+        }
+
         // Morphe's own search switches (the Ask button, the Trending shelves) move into a Search screen of their own.
         if (Branding.available()) {
             PreferenceCategory branding = morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout");

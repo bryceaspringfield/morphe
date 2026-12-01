@@ -80,7 +80,11 @@ final class FilterSettings {
     static final String[] REFRESH_RATE_KEYS = {REFRESH_RATE_DEFAULT, REFRESH_RATE_60, REFRESH_RATE_90, REFRESH_RATE_120};
     static final String[] REFRESH_RATE_LABELS = {"Default", "60", "90", "120"};
     static final String DISABLE_QUIC = "disable_quic";
+<<<<<<< HEAD
     static final String HIDE_GOLD = "hide_reddit_gold";
+=======
+    static final String HIDE_PREMIUM_PROMOS = "hide_premium_promos";
+>>>>>>> 9a184cd (Reddit Hide Premium and ad promotions: a switch filters Premium upsells and Advertise on Reddit rows from the settings screen, the navigation drawer, and the Pro promo banners)
 
     // Where the post filters apply.
     static final String PLACES = "places";
