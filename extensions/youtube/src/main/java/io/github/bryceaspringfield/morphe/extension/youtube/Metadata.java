@@ -81,7 +81,8 @@ final class Metadata {
     private static final Pattern PLAYLIST_LABEL = Pattern.compile(
             "(?:(?<=[\\x00-\\x1f])|[·•] )(?:Playlist|Podcast|Lista de reproducci\u00f3n|Liste de lecture|Wiedergabeliste"
                     + "|Lista de reprodu\u00e7\u00e3o|Playlist de|Elenco)(?![\\p{L}])"
-                    + "|(?<![\\w])\\d+ (?:episodes|episodios|\u00e9pisodes|Folgen|episodi|epis\u00f3dios)(?![\\p{L}])");
+                    + "|(?<![\\w])\\d+ (?:episodes|episodios|\u00e9pisodes|Folgen|episodi|epis\u00f3dios)(?![\\p{L}])"
+                    + "|(?<=[\\x00-\\x1f])\\d[\\d.,]* (?:videos|v\u00eddeos|vid\u00e9os|Videos)(?![\\p{L}])");
 
     static boolean isPlaylistLabel(String raw) {
         return raw != null && PLAYLIST_LABEL.matcher(raw).find();
