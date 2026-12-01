@@ -322,6 +322,12 @@ final class SettingsUi {
             restartNeeded();
         }).setSummary(t("Shows a pure black background instead of Reddit's dark gray while a dark theme is on."));
 
+        if (Features.gold()) {
+            PreferenceCategory gold = morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout");
+            toggle(context, gold, "Hide Reddit Gold", () -> getBoolean(HIDE_GOLD), on -> putBoolean(HIDE_GOLD, on))
+                    .setSummary(t("Hides the Gold (award) button and the award counts on posts and comments."));
+        }
+
         if (Features.refreshRate()) {
             PreferenceCategory refreshRate = morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout");
             listRow(context, refreshRate, "Screen refresh rate", REFRESH_RATE_KEYS, REFRESH_RATE_LABELS,

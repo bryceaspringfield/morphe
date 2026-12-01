@@ -32,4 +32,8 @@ final class Features {
     static boolean network() {
         return false;
     }
+
+    static boolean gold() {
+        return false;
+    }
 }
