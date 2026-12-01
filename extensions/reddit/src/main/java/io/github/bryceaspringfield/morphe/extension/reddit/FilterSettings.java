@@ -79,6 +79,7 @@ final class FilterSettings {
     static final String REFRESH_RATE_120 = "120";
     static final String[] REFRESH_RATE_KEYS = {REFRESH_RATE_DEFAULT, REFRESH_RATE_60, REFRESH_RATE_90, REFRESH_RATE_120};
     static final String[] REFRESH_RATE_LABELS = {"Default", "60", "90", "120"};
+    static final String DISABLE_QUIC = "disable_quic";
 
     // Where the post filters apply.
     static final String PLACES = "places";

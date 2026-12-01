@@ -278,6 +278,15 @@ final class SettingsUi {
                             + "and restores it when the viewer closes."));
         }
 
+        if (Features.network()) {
+            PreferenceCategory network = newCategory(context, screen, "Network");
+            toggle(context, network, "Disable QUIC", () -> getBoolean(DISABLE_QUIC), on -> {
+                putBoolean(DISABLE_QUIC, on);
+                restartNeeded();
+            })
+                    .setSummary(t("Keeps Reddit's network stack off QUIC (HTTP/3), so its requests go over TCP."));
+        }
+
         // Morphe's own search switches (the Ask button, the Trending shelves) move into a Search screen of their own.
         if (Branding.available()) {
             PreferenceCategory branding = morpheCategory(context, screen, "-", "morphe_screen_layout_title", "Layout");

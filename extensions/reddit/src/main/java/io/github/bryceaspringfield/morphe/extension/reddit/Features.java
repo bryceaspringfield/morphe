@@ -28,4 +28,8 @@ final class Features {
     static boolean refreshRate() {
         return false;
     }
+
+    static boolean network() {
+        return false;
+    }
 }
