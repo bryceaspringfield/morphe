@@ -26,16 +26,6 @@ final class Strings {
         put("channel_rules_summary",
                 "One rule a line, CHANNEL: RULE. The channel is an @handle, a channel ID, or its name. Rules: all, live, shorts, playlists, <5:00, >1:00:00, a word or \"phrase\" of the title, or comments: word. Example: @channel: live, shorts",
                 "Una regla por línea, CANAL: REGLA. El canal es un @identificador, un ID de canal o su nombre. Reglas: all, live, shorts, playlists, <5:00, >1:00:00, una palabra o \"frase\" del título, o comments: palabra. Ejemplo: @canal: live, shorts");
-        put("min_length", "Hide videos shorter than", "Ocultar videos de menos de");
-        put("max_length", "Hide videos longer than", "Ocultar videos de más de");
-        put("length_summary", "m:ss, h:mm:ss, or minutes; blank shows every length",
-                "m:ss, h:mm:ss o minutos; en blanco muestra todas las duraciones");
-        put("min_views", "Hide videos with fewer views than", "Ocultar videos con menos visualizaciones que");
-        put("min_views_summary", "5000, 5k, or 1.5m; blank shows every video",
-                "5000, 5k o 1.5m; en blanco muestra todos");
-        put("views_keep_new", "Keep new videos when filtering by views", "Conservar los videos nuevos al filtrar por visualizaciones");
-        put("views_keep_new_summary", "Off: a video under a day old is hidden when it has fewer views than the number above. On: it stays, since it has had little time to gain views",
-                "Desactivado: un video de menos de un día se oculta si tiene menos visualizaciones que el número de arriba. Activado: se queda, pues tuvo poco tiempo para sumar visualizaciones");
         put("resuggested_related", "Count suggestions under videos too", "Contar también las sugerencias bajo los videos");
         put("resuggested_related_summary", "Not interested after repeated suggestions also runs on the videos listed under the player",
                 "No me interesa tras sugerencias repetidas también actúa en los videos de debajo del reproductor");
@@ -85,6 +75,10 @@ final class Strings {
         put("past_streams", "Hide past live streams", "Ocultar directos pasados");
         put("past_streams_summary", "Recordings of live streams which have ended (\"Streamed 2 days ago\"), in every feed; streams live now stay",
                 "Grabaciones de directos ya terminados (\"Emitido hace 2 días\"), en todos los feeds; los directos en curso se quedan");
+        put("home_courses", "Hide courses on Home", "Ocultar cursos en Inicio");
+        put("home_courses_summary", "Course cards and shelves in the home feed", "Tarjetas y estantes de cursos en el feed de Inicio");
+        put("home_podcasts", "Hide podcasts on Home", "Ocultar podcasts en Inicio");
+        put("home_podcasts_summary", "Podcast cards and shelves in the home feed", "Tarjetas y estantes de podcasts en el feed de Inicio");
         put("home_playlists_summary", "Playlists, podcasts, and courses in the home feed (mixes: Morphe's Hide mix playlists)",
                 "Playlists, podcasts y cursos del feed de Inicio (las mezclas: Ocultar playlists mix de Morphe)");
         put("topics", "Hide by topic", "Ocultar por tema");

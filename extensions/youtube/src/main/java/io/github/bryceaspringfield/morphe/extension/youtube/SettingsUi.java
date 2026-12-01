@@ -63,14 +63,12 @@ public final class SettingsUi {
                 return true;
             });
             filters.addPreference(channels);
-            text(ctx, filters, XSettings.MIN_LENGTH, "min_length", "length_summary", false);
-            text(ctx, filters, XSettings.MAX_LENGTH, "max_length", "length_summary", false);
-            text(ctx, filters, XSettings.MIN_VIEWS, "min_views", "min_views_summary", false);
-            toggle(ctx, filters, XSettings.VIEWS_KEEP_NEW, "views_keep_new", "views_keep_new_summary");
             text(ctx, filters, XSettings.MAX_AGE, "max_age", "max_age_summary", false);
             toggle(ctx, filters, XSettings.HIDE_MEMBERS_ONLY, "members_only", "members_only_summary");
             toggle(ctx, filters, XSettings.HIDE_UPCOMING, "upcoming", "upcoming_summary");
             toggle(ctx, filters, XSettings.HIDE_HOME_PLAYLISTS, "home_playlists", "home_playlists_summary");
+            toggle(ctx, filters, XSettings.HIDE_HOME_COURSES, "home_courses", "home_courses_summary");
+            toggle(ctx, filters, XSettings.HIDE_HOME_PODCASTS, "home_podcasts", "home_podcasts_summary");
             if (!mergeIntoMorphe(root, XSettings.HIDE_HOME_LIVE, XSettings.MORPHE_HIDE_LIVE)) {
                 toggle(ctx, filters, XSettings.HIDE_HOME_LIVE, "home_live", "home_live_summary");
             }

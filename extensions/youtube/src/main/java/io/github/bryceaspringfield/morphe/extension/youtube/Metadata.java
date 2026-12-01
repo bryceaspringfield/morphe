@@ -87,6 +87,12 @@ final class Metadata {
         return raw != null && PLAYLIST_LABEL.matcher(raw).find();
     }
 
+    private static final Pattern PODCAST = Pattern.compile("(?i)\\bPodcast\\b");
+
+    static boolean isPodcast(String raw) {
+        return raw != null && PODCAST.matcher(raw).find();
+    }
+
     static boolean isCourse(String raw) {
         return raw != null && COURSE.matcher(raw).find();
     }

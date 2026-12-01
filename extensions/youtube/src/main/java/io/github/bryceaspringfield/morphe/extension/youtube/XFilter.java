@@ -172,29 +172,18 @@ public final class XFilter extends Filter {
     private static String reason(VideoItem item, Place place) {
         ChannelRules.Rule rule = ChannelRules.match(item);
         if (rule != null) return "channel rule " + rule.channel.label() + " " + rule.kind;
+        if (place == Place.HOME && XSettings.HIDE_HOME_COURSES.get() && Metadata.isCourse(item.text)) return "home course";
+        if (place == Place.HOME && XSettings.HIDE_HOME_PODCASTS.get() && Metadata.isPodcast(item.text)) return "home podcast";
         if (place == Place.HOME && XSettings.HIDE_HOME_PLAYLISTS.get() && item.playlist) return "home playlist";
         if (place == Place.HOME && XSettings.hideHomeLive() && item.live && !item.playlist) return "home live stream";
         if (XSettings.HIDE_PAST_STREAMS.get() && !item.live && !item.shorts && item.text != null
                 && VideoItem.PAST_STREAM.matcher(item.text).find()) return "past stream";
-        if (item.seconds >= 0 && !item.shorts) {
-            int min = Lengths.parse(XSettings.MIN_LENGTH.get());
-            int max = Lengths.parse(XSettings.MAX_LENGTH.get());
-            if (min > 0 && item.seconds < min) return "shorter than " + min + " s";
-            if (max > 0 && item.seconds > max) return "longer than " + max + " s";
-        }
         if (item.text != null && !item.playlist && !item.mix) {
             if (XSettings.HIDE_MEMBERS_ONLY.get() && Metadata.membersOnly(item.text)) return "members only";
             if (XSettings.HIDE_UPCOMING.get() && Metadata.upcoming(item.text)) return "upcoming premiere or stream";
             double maxAge = Metadata.parseAge(XSettings.MAX_AGE.get());
-            long minViews = Metadata.parseViews(XSettings.MIN_VIEWS.get());
-            if ((maxAge > 0 || minViews > 0) && !item.live && !item.shorts) {
-                double age = Metadata.ageDays(item.text);
-                if (maxAge > 0 && age > maxAge) return "older than " + XSettings.MAX_AGE.get();
-                if (minViews > 0 && (!XSettings.VIEWS_KEEP_NEW.get() || age >= 1)) {
-                    long views = Metadata.views(item.text);
-                    if (views >= 0 && views < minViews) return "under " + XSettings.MIN_VIEWS.get() + " views";
-                }
-            }
+            if (maxAge > 0 && !item.live && !item.shorts && Metadata.ageDays(item.text) > maxAge)
+                return "older than " + XSettings.MAX_AGE.get();
         }
         String topic = Topics.match(item);
         if (topic != null) return "topic " + topic;
