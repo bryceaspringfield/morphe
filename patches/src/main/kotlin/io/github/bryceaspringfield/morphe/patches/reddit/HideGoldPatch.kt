@@ -1,6 +1,15 @@
 package io.github.bryceaspringfield.morphe.patches.reddit
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.resource.ResourceType
+import app.morphe.patcher.resource.hasResourceId
+import app.morphe.patcher.resource.resourceId
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import io.github.bryceaspringfield.morphe.patches.reddit.Constants.COMPATIBILITY_REDDIT
 import java.util.logging.Logger
@@ -122,6 +131,31 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.postActionBarDataHook(
     hideGoldLogger.info("Hide Reddit Gold: post action bar data is built without awards while the switch is on")
 }
 
+private fun app.morphe.patcher.patch.BytecodePatchContext.overflowMenuHook() {
+    if (!hasResourceId(ResourceType.STRING, "label_overflow_award_post")) {
+        hideGoldLogger.warning("The overflow award label is missing; the post menu keeps its award item")
+        return
+    }
+    val id = resourceId(ResourceType.STRING, "label_overflow_award_post")
+    val found = mutableListOf<ClassDef>()
+    classDefForEach { classDef ->
+        if (classDef.type.startsWith("Lio/github/bryceaspringfield/") || classDef.type.startsWith("Lapp/morphe/")) return@classDefForEach
+        if (classDef.methods.any { m -> m.returnType == "Ljava/util/ArrayList;" && m.implementation?.instructions?.any { it.opcode == Opcode.CONST && it is NarrowLiteralInstruction && it.narrowLiteral.toLong() == id } == true }) found.add(classDef)
+    }
+    var hooked = 0
+    found.forEach { classDef ->
+        mutableClassDefBy(classDef).methods.filter { m -> m.returnType == "Ljava/util/ArrayList;" && m.implementation?.instructions?.any { it.opcode == Opcode.CONST && it is NarrowLiteralInstruction && it.narrowLiteral.toLong() == id } == true }.forEach { method ->
+            val returns = method.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }.map { it.index to (it.value as OneRegisterInstruction).registerA }
+            returns.sortedByDescending { it.first }.forEach { (index, register) ->
+                method.addInstructions(index, "invoke-static/range { v$register .. v$register }, $HIDE_GOLD_EXTENSION_CLASS->filterMenu(Ljava/util/ArrayList;)V")
+                hooked++
+            }
+        }
+    }
+    if (hooked == 0) hideGoldLogger.warning("The post overflow menu builder is missing; the post menu keeps its award item")
+    else hideGoldLogger.info("Hide Reddit Gold: the post overflow menu drops its award item while the switch is on ($hooked returns)")
+}
+
 @Suppress("unused")
 val hideGoldPatch = bytecodePatch(
     name = "Hide Reddit Gold",
@@ -138,5 +172,6 @@ val hideGoldPatch = bytecodePatch(
         commentAwardsModelHook()
         postAwardModelHook()
         postActionBarDataHook()
+        overflowMenuHook()
     }
 }
