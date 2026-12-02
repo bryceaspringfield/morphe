@@ -14,6 +14,10 @@ public final class HideGold {
     }
 
     @SuppressWarnings("rawtypes")
+    public static void filterList(java.util.List rows) {
+        if (rows instanceof java.util.ArrayList) filterMenu((java.util.ArrayList) rows);
+    }
+
     public static void filterMenu(java.util.ArrayList rows) {
         try {
             if (rows == null || rows.isEmpty() || !hidden()) return;

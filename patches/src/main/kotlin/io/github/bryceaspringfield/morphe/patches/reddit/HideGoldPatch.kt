@@ -152,6 +152,16 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.overflowMenuHook() {
             }
         }
     }
+    var sheet = 0
+    classDefForEach { classDef ->
+        if (classDef.type != "Lcom/reddit/sharing/actions/handler/a;") return@classDefForEach
+        mutableClassDefBy(classDef).methods.filter { it.name == "c" && it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/util/List;") && it.returnType == "Ljava/util/List;" }.forEach { method ->
+            method.addInstructions(0, "invoke-static/range { p1 .. p1 }, $HIDE_GOLD_EXTENSION_CLASS->filterList(Ljava/util/List;)V")
+            sheet++
+        }
+    }
+    hooked += sheet
+    hideGoldLogger.info("Hide Reddit Gold: action sheet list hooks $sheet")
     if (hooked == 0) hideGoldLogger.warning("The post overflow menu builder is missing; the post menu keeps its award item")
     else hideGoldLogger.info("Hide Reddit Gold: the post overflow menu drops its award item while the switch is on ($hooked returns)")
 }
